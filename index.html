@@ -968,7 +968,8 @@
         os: 'Windows 11 Pro',
         warranty: 'Shop Warranty Included',
         theme: 'graphite',
-        image: 'laptop image.png'
+        image: 'laptop image.png',
+        images: ['laptop image.png', 'laptop photo.png', 'laptop.png']
       },
       {
         id: 'hp-640-g11',
@@ -1122,10 +1123,45 @@
      * Generates a sleek inline SVG angled laptop mockup tailored to brand colors.
      * Used whenever `laptop.image` is empty.
      */
-    function getLaptopMockupSVG(laptop) {
-      if (laptop.image && laptop.image.trim() !== '') {
-        return `<img src="${laptop.image}" alt="${laptop.title}" class="w-full h-44 object-cover rounded-xl" />`;
-      }
+    function slideLaptopImg(btn, dir) {
+  const box = btn.closest('.ab-slider');
+  const slides = box.querySelectorAll('.ab-slide');
+  const dots = box.querySelectorAll('.ab-dot');
+  let idx = parseInt(box.dataset.idx || '0', 10);
+  slides[idx].classList.add('hidden');
+  dots[idx].classList.remove('bg-limeaccent');
+  dots[idx].classList.add('bg-white/40');
+  idx = (idx + dir + slides.length) % slides.length;
+  slides[idx].classList.remove('hidden');
+  dots[idx].classList.remove('bg-white/40');
+  dots[idx].classList.add('bg-limeaccent');
+  box.dataset.idx = idx;
+}
+
+function getLaptopMockupSVG(laptop) {
+  const imgs = (laptop.images && laptop.images.length)
+    ? laptop.images
+    : (laptop.image && laptop.image.trim() !== '' ? [laptop.image] : []);
+
+  if (imgs.length > 0) {
+    if (imgs.length === 1) {
+      return `<img src="${imgs[0]}" alt="${laptop.title}" class="w-full h-44 object-cover rounded-xl" />`;
+    }
+    const slides = imgs.map((src, i) =>
+      `<img src="${src}" alt="${laptop.title} ${i + 1}" class="ab-slide w-full h-44 object-cover rounded-xl ${i === 0 ? '' : 'hidden'}" />`
+    ).join('');
+    const dots = imgs.map((_, i) =>
+      `<span class="ab-dot w-1.5 h-1.5 rounded-full ${i === 0 ? 'bg-limeaccent' : 'bg-white/40'}"></span>`
+    ).join('');
+    return `
+      <div class="ab-slider relative w-full h-44 rounded-xl overflow-hidden" data-idx="0">
+        ${slides}
+        <button type="button" onclick="event.preventDefault(); event.stopPropagation(); slideLaptopImg(this, -1)" class="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-black/70 hover:bg-black text-white text-base font-bold flex items-center justify-center">&lsaquo;</button>
+        <button type="button" onclick="event.preventDefault(); event.stopPropagation(); slideLaptopImg(this, 1)" class="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-black/70 hover:bg-black text-white text-base font-bold flex items-center justify-center">&rsaquo;</button>
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex gap-1.5 bg-black/60 px-2 py-1 rounded-full">${dots}</div>
+      </div>
+    `;
+  }
 
       const palettes = {
         silver:   { lid: '#CBD5E1', bezel: '#1E293B', base: '#94A3B8', screenTop: '#2E3A2D', screenBot: '#161A15', dot: '#F2F79E', accent: '#FFFFFF' },
